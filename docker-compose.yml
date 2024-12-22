@@ -1,14 +1,11 @@
-networks:
-  loki:
-
 services:
   loki:
     image: grafana/loki:2.9.10
     ports:
       - "3100:3100"
     command: -config.file=/etc/loki/local-config.yaml
-    networks:
-      - loki
+    depends_on:
+      - promtail
     restart: unless-stopped
     volumes:
       - loki_storage:/loki
@@ -21,10 +18,10 @@ services:
       - data:/data
     command: -config.file=/etc/promtail/new-config.yml
     restart: unless-stopped
-    networks:
-      - loki
 
   grafana:
+    depends_on:
+      - loki
     environment:
       - GF_SERVER_ROOT_URL=http://linux.lan:4000
       - GF_PATHS_PROVISIONING=/etc/grafana/provisioning
@@ -52,8 +49,6 @@ services:
     image: grafana/grafana:latest
     ports:
       - '4000:3000'
-    networks:
-      - loki
     restart: unless-stopped
     volumes:
       - grafana_storage:/var/lib/grafana
